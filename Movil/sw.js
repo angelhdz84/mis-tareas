@@ -2,7 +2,7 @@
    Cache-first con stale-while-revalidate y copia de respaldo del index.html.
    IMPORTANTE: es independiente del SW del escritorio (src/sw.js). Si cambias
    estos assets, sube la versión de CACHE. */
-const CACHE = "mis-tareas-mini-v5";
+const CACHE = "mis-tareas-mini-v6";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -12,11 +12,7 @@ const PRECACHE = [
   "./icon-512.png",
   "./icon-maskable-192.png",
   "./icon-maskable-512.png",
-  "./sonidos/campana.wav",
-  "./sonidos/doble-pitido.wav",
-  "./sonidos/alarma.wav",
-  "./sonidos/melodia.wav",
-  "./sonidos/pulso.wav"
+  "./alerta.wav"          // TF002-2: alerta única (5,5 s); debe vivir en la raíz
 ];
 
 self.addEventListener("install", (ev)=>{

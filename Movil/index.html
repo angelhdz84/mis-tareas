@@ -358,7 +358,15 @@
   .fila-sonido select{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:12px;background:var(--fondo);font-size:.9rem}
   .acciones-sonido{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .acciones-sonido .btn{padding:10px 12px;min-height:44px;font-size:.84rem}
-  .nombre-sonido{font-size:.8rem;color:var(--muted);word-break:break-word}
+  /* Interruptor on/off del sonido (role="switch") */
+  .switch-sonido{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;user-select:none}
+  .switch-sonido input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+  .switch-pista{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:var(--borde);transition:background .18s ease}
+  .switch-pista::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:transform .18s ease}
+  .switch-sonido input:checked + .switch-pista{background:var(--azul)}
+  .switch-sonido input:checked + .switch-pista::after{transform:translateX(20px)}
+  .switch-sonido input:focus-visible + .switch-pista{outline:2px solid var(--azul);outline-offset:2px}
+  .switch-texto{font-size:.9rem;font-weight:600}
   .nota-sonido{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
 
   /* ---------- Aviso (toast) ---------- */
@@ -512,7 +520,7 @@
   <div class="hoja">
     <h2>Sonido y avisos</h2>
     <p style="font-size:.83rem;color:var(--muted);margin-bottom:10px">
-      Elige cómo te avisan los recordatorios: tono de las notificaciones, música propia y volumen.
+      Enciende o silencia el aviso de recordatorio, elige el volumen y pruébalo.
     </p>
     <div class="opciones-avisos" id="bloqueAvisos">
       <div class="estado-avisos">
@@ -532,39 +540,22 @@
           <small id="estadoSonido">…</small>
         </div>
       </div>
-      <p class="nota-sonido">Atajo: toca el altavoz de la barra para abrir esta hoja; mantén pulsado el altavoz para silenciar o activar.</p>
       <div class="fila-sonido">
-        <label for="selSonidoModo">Tipo de sonido</label>
-        <select id="selSonidoModo" aria-label="Tipo de sonido de alerta">
-          <optgroup label="Incluidos en la app">
-            <option value="sistema">Sonido del sistema (predeterminado)</option>
-            <option value="tono:campana.wav">Campana</option>
-            <option value="tono:doble-pitido.wav">Doble pitido</option>
-            <option value="tono:alarma.wav">Alarma</option>
-            <option value="tono:melodia.wav">Melodía</option>
-            <option value="tono:pulso.wav">Pulso grave</option>
-          </optgroup>
-          <optgroup label="Tu archivo">
-            <option value="archivo">Música de mis archivos</option>
-          </optgroup>
-        </select>
-        <label for="selSonidoVol">Volumen del pitido</label>
-        <select id="selSonidoVol" aria-label="Volumen del pitido">
+        <label class="switch-sonido" for="swSonido">
+          <input type="checkbox" id="swSonido" role="switch" aria-label="Activar o silenciar el sonido de alerta">
+          <span class="switch-pista" aria-hidden="true"></span>
+          <span class="switch-texto">Sonido</span>
+        </label>
+        <label for="selSonidoVol">Volumen</label>
+        <select id="selSonidoVol" aria-label="Volumen del sonido de alerta">
           <option value="suave">Suave</option>
           <option value="normal">Normal</option>
           <option value="fuerte">Fuerte</option>
         </select>
-        <input type="file" id="archivoSonido" accept="audio/*" hidden>
-        <div class="acciones-sonido" id="filaArchivoSonido">
-          <button type="button" class="btn" id="btnElegirSonido">Elegir música…</button>
-          <button type="button" class="btn" id="btnQuitarSonido">Quitar archivo</button>
-        </div>
-        <div class="nombre-sonido" id="nombreSonido"></div>
         <div class="acciones-sonido">
           <button type="button" class="btn" id="btnProbarSonido">Probar sonido</button>
-          <button type="button" class="btn" id="btnToggleSonidoCfg">Activar / silenciar</button>
         </div>
-        <p class="nota-sonido">Los tonos incluidos y el sistema suenan también en las notificaciones de la APK con la app cerrada; tu música elegida solo suena con la app abierta.</p>
+        <p class="nota-sonido">El aviso suena una sola vez (unos 5 s) y también en la notificación de la APK con la app cerrada. Mantén pulsado el altavoz de la barra para silenciar o activar rápido.</p>
       </div>
     </div>
     <div class="botones"><button type="button" class="btn" id="btnCerrarSonido">Cerrar</button></div>
@@ -1461,35 +1452,20 @@ document.getElementById("avisoAccion").onclick = ()=>{
 };
 function vibrar(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms || 14); }catch(e){} }
 
-/* ---------- Sonido de recordatorios (sistema, tono incluido o archivo) ---------- */
-const CLAVE_SONIDO = "mis-tareas-sonido";          // on/off (compat)
-const CLAVE_SONIDO_MODO = "mis-tareas-sonido-modo"; // sistema | tono | archivo
-const CLAVE_SONIDO_ARCHIVO = "mis-tareas-sonido-archivo"; // {nombre,data}
-const CLAVE_SONIDO_TONO = "mis-tareas-sonido-tono";  // fichero de Movil/sonidos/
-const CLAVE_SONIDO_VOL = "mis-tareas-sonido-vol";    // suave | normal | fuerte
-const TONOS = ["campana.wav", "doble-pitido.wav", "alarma.wav", "melodia.wav", "pulso.wav"];
-const NOMBRES_TONO = { "campana.wav":"Campana", "doble-pitido.wav":"Doble pitido", "alarma.wav":"Alarma", "melodia.wav":"Melodía", "pulso.wav":"Pulso grave" };
+/* ---------- Sonido de recordatorios (una sola vez, WAV en la raíz) ---------- */
+const CLAVE_SONIDO = "mis-tareas-sonido";          // on/off
+const CLAVE_SONIDO_VOL = "mis-tareas-sonido-vol";  // suave | normal | fuerte
+const ARCHIVO_ALERTA = "./alerta.wav";             // TF002-2:5,5 s de tono; el plugin solo resuelve la raíz de assets/public
 const GAINS = { suave: 0.22, normal: 0.40, fuerte: 0.60 };
 let sonidoActivo = true;
-let sonidoModo = "sistema";
-let sonidoTono = "campana.wav";
 let sonidoVol = "normal";
-let sonidoArchivo = null; // {nombre, data(dataURL)}
 try{ sonidoActivo = localStorage.getItem(CLAVE_SONIDO) !== "off"; }catch(e){}
-try{
-  const a = JSON.parse(localStorage.getItem(CLAVE_SONIDO_ARCHIVO) || "null");
-  if(a && typeof a.data === "string" && a.data.startsWith("data:audio")){
-    sonidoArchivo = { nombre: String(a.nombre || "Archivo de audio"), data: a.data };
-  }
-}catch(e){ sonidoArchivo = null; }
-try{ const t = localStorage.getItem(CLAVE_SONIDO_TONO); if(t && TONOS.includes(t)) sonidoTono = t; }catch(e){}
 try{ const v = localStorage.getItem(CLAVE_SONIDO_VOL); if(GAINS[v]) sonidoVol = v; }catch(e){}
+// Claves de versiones anteriores (modo/tono/música propia): se ignoran y se limpian
 try{
-  const m = localStorage.getItem(CLAVE_SONIDO_MODO);
-  if(m === "archivo" && sonidoArchivo) sonidoModo = "archivo";
-  else if(m === "tono") sonidoModo = "tono";
-  else sonidoModo = "sistema";
-}catch(e){ sonidoModo = "sistema"; }
+  ["mis-tareas-sonido-modo", "mis-tareas-sonido-tono", "mis-tareas-sonido-archivo"]
+    .forEach(k=>localStorage.removeItem(k));
+}catch(e){}
 let ctxAudio = null;
 function desbloquearAudio(){
   // El navegador exige un gesto previo: al primer toque queda el contexto abierto
@@ -1518,114 +1494,44 @@ function pitidoSintetico(){
 function reproducirAudio(src){
   try{
     const a = new Audio(src);
-    a.volume = 1;
+    a.volume = GAINS[sonidoVol] || GAINS.normal;   // el nivel elegido también al WAV (antes solo afectaba al pitido sintético)
     const p = a.play();
-    if(p && p.catch) p.catch(()=>pitidoSintetico());
+    if(p && p.catch) p.catch(()=>pitidoSintetico());   // si el WAV no carga, cae al pitido corto
   }catch(e){ pitidoSintetico(); }
 }
-function unaVezSonido(){
-  if(sonidoModo === "archivo" && sonidoArchivo && sonidoArchivo.data){ reproducirAudio(sonidoArchivo.data); return; }
-  if(sonidoModo === "tono"){ reproducirAudio("./sonidos/" + sonidoTono); return; }
-  pitidoSintetico();
-}
-let sonidoRepitiendo = false;
+function unaVezSonido(){ reproducirAudio(ARCHIVO_ALERTA); }
 function reproducirSonidoAlerta(opts){
-  const forzar = !!(opts && opts.forzar);
-  const veces = (opts && opts.veces) || 1;
-  if(!forzar && !sonidoActivo) return;
-  if(veces <= 1){ unaVezSonido(); return; }
-  if(sonidoRepitiendo) return;           // ya suena el patrón: no solapar
-  sonidoRepitiendo = true;
-  let i = 0;
-  const paso = ()=>{
-    if(!sonidoRepitiendo) return;
-    if(i >= veces){ sonidoRepitiendo = false; return; }
-    i++; unaVezSonido();
-    setTimeout(paso, 900);               // los tonos incluidos duran ≤0,9 s
-  };
-  paso();
+  if(!(opts && opts.forzar) && !sonidoActivo) return;
+  unaVezSonido();   // el WAV dura 5,5 s: una sola reproducción por aviso, sin solapes
 }
-function detenerPatronSonido(){ sonidoRepitiendo = false; }
 function pitido(){ reproducirSonidoAlerta(); }
 function guardarPrefsSonido(){
   try{
     localStorage.setItem(CLAVE_SONIDO, sonidoActivo ? "on" : "off");
-    localStorage.setItem(CLAVE_SONIDO_MODO, sonidoModo);
-    localStorage.setItem(CLAVE_SONIDO_TONO, sonidoTono);
     localStorage.setItem(CLAVE_SONIDO_VOL, sonidoVol);
-    if(sonidoArchivo) localStorage.setItem(CLAVE_SONIDO_ARCHIVO, JSON.stringify(sonidoArchivo));
-    else localStorage.removeItem(CLAVE_SONIDO_ARCHIVO);
   }catch(e){ avisar("No se pudo guardar la configuración del sonido (espacio insuficiente).", false); }
 }
 function textoEstadoSonido(){
   if(!sonidoActivo) return "Silenciado";
-  if(sonidoModo === "archivo" && sonidoArchivo) return "Archivo: " + sonidoArchivo.nombre;
-  if(sonidoModo === "tono") return "Tono: " + (NOMBRES_TONO[sonidoTono] || sonidoTono);
-  return "Predeterminado (sistema)";
+  return "Activo · una sola vez (~5 s)";
 }
 function pintarBtnSonido(){
   const b = document.getElementById("btnSonido");
   if(!b) return;
   b.innerHTML = ico(sonidoActivo ? "volumen" : "volumenOff");
   b.setAttribute("aria-pressed", sonidoActivo ? "true" : "false");
-  const detalle = !sonidoActivo ? "silenciado"
-    : sonidoModo === "archivo" && sonidoArchivo ? "archivo"
-    : sonidoModo === "tono" ? (NOMBRES_TONO[sonidoTono] || "tono")
-    : "predeterminado";
+  const detalle = sonidoActivo ? "activo" : "silenciado";
   b.title = "Ajustar sonido de alerta (" + detalle + "); mantén pulsado para " + (sonidoActivo ? "silenciar" : "activar");
   b.setAttribute("aria-label", "Ajustar sonido de alerta: " + detalle + ". Mantén pulsado para silenciar o activar.");
 }
 function pintarAjustesSonido(){
   const est = document.getElementById("estadoSonido");
-  const sel = document.getElementById("selSonidoModo");
+  const sw = document.getElementById("swSonido");
   const vol = document.getElementById("selSonidoVol");
-  const fila = document.getElementById("filaArchivoSonido");
-  const nom = document.getElementById("nombreSonido");
-  const btnQ = document.getElementById("btnQuitarSonido");
-  const btnT = document.getElementById("btnToggleSonidoCfg");
   if(est) est.textContent = textoEstadoSonido();
-  if(sel) sel.value = (sonidoModo === "tono") ? ("tono:" + sonidoTono) : sonidoModo;
+  if(sw) sw.checked = sonidoActivo;
   if(vol) vol.value = sonidoVol;
-  if(fila) fila.style.display = (sonidoModo === "archivo") ? "flex" : "none";
-  if(nom) nom.textContent = (sonidoModo === "archivo" && sonidoArchivo) ? ("Archivo elegido: " + sonidoArchivo.nombre) : (sonidoModo === "archivo" ? "Ningún archivo elegido (se usará el predeterminado)." : "");
-  if(btnQ) btnQ.disabled = !(sonidoArchivo);
-  if(btnT) btnT.textContent = sonidoActivo ? "Silenciar sonido" : "Activar sonido";
   pintarBtnSonido();
-}
-function aplicarModoSonido(valor){
-  if(String(valor).startsWith("tono:")){
-    const t = String(valor).slice(5);
-    sonidoModo = TONOS.includes(t) ? "tono" : "sistema";
-    if(sonidoModo === "tono") sonidoTono = t;
-  }else{
-    sonidoModo = (valor === "archivo") ? "archivo" : "sistema";
-  }
-  if(sonidoModo === "archivo" && !sonidoArchivo){
-    avisar("Elige un archivo de audio para usar tu música.", false);
-  }
-  guardarPrefsSonido();
-  pintarAjustesSonido();
-}
-function elegirArchivoSonido(file){
-  if(!file) return;
-  if(file.size > 2.5 * 1024 * 1024){
-    avisar("El archivo es muy grande (máx. 2.5 MB). Elige uno más corto.", false);
-    return;
-  }
-  const r = new FileReader();
-  r.onload = ()=>{
-    const data = String(r.result || "");
-    if(!data.startsWith("data:audio")){ avisar("Elige un archivo de audio válido.", false); return; }
-    sonidoArchivo = { nombre: file.name || "Audio", data };
-    sonidoModo = "archivo";
-    sonidoActivo = true;
-    guardarPrefsSonido();
-    pintarAjustesSonido();
-    avisar("Sonido personalizado guardado: " + (file.name || "audio"), false);
-    reproducirSonidoAlerta({ forzar: true });
-  };
-  r.onerror = ()=>avisar("No se pudo leer el archivo de audio.", false);
-  r.readAsDataURL(file);
 }
 function alternarSilencioSonido(){
   sonidoActivo = !sonidoActivo;
@@ -1660,40 +1566,24 @@ btnSonidoEl.addEventListener("click", ()=>{
   if(btnSonidoLargo){ btnSonidoLargo = false; return; }   // ya silenció con la pulsación larga
   abrirAjustesSonido();
 });
-const selSonidoModo = document.getElementById("selSonidoModo");
 const selSonidoVol = document.getElementById("selSonidoVol");
-const inpArchivoSonido = document.getElementById("archivoSonido");
-if(selSonidoModo) selSonidoModo.addEventListener("change", ev=>aplicarModoSonido(ev.target.value));
+const swSonido = document.getElementById("swSonido");
 if(selSonidoVol) selSonidoVol.addEventListener("change", ev=>{
   sonidoVol = ev.target.value;
   guardarPrefsSonido();
   pintarAjustesSonido();
   reproducirSonidoAlerta({ forzar: true });   // feedback del nuevo volumen
 });
-if(document.getElementById("btnElegirSonido")) document.getElementById("btnElegirSonido").onclick = ()=>{
-  if(inpArchivoSonido){ inpArchivoSonido.value = ""; inpArchivoSonido.click(); }
-};
-if(inpArchivoSonido) inpArchivoSonido.addEventListener("change", ()=>{
-  const f = inpArchivoSonido.files && inpArchivoSonido.files[0];
-  if(f) elegirArchivoSonido(f);
-});
-if(document.getElementById("btnQuitarSonido")) document.getElementById("btnQuitarSonido").onclick = ()=>{
-  sonidoArchivo = null;
-  if(sonidoModo === "archivo") sonidoModo = "sistema";
-  guardarPrefsSonido();
-  pintarAjustesSonido();
-  avisar("Archivo de sonido eliminado. Se usará el predeterminado.", false);
-};
-if(document.getElementById("btnProbarSonido")) document.getElementById("btnProbarSonido").onclick = ()=>{
-  desbloquearAudio();
-  detenerPatronSonido();
-  reproducirSonidoAlerta({ forzar: true, veces: 3 });   // el patrón completo de alerta
-};
-if(document.getElementById("btnToggleSonidoCfg")) document.getElementById("btnToggleSonidoCfg").onclick = ()=>{
-  sonidoActivo = !sonidoActivo;
+if(swSonido) swSonido.addEventListener("change", ()=>{
+  sonidoActivo = swSonido.checked;
   guardarPrefsSonido();
   pintarAjustesSonido();
   if(sonidoActivo) reproducirSonidoAlerta({ forzar: true });
+  avisar(sonidoActivo ? "Sonido de alerta activado" : "Sonido de alerta silenciado", false);
+});
+if(document.getElementById("btnProbarSonido")) document.getElementById("btnProbarSonido").onclick = ()=>{
+  desbloquearAudio();
+  reproducirSonidoAlerta({ forzar: true });   // una sola vez, igual que un aviso real
 };
 
 /* ---------- Copias (JSON) ---------- */
@@ -1787,10 +1677,23 @@ async function pedirPermisoNativo(){
   return permisoNativo;
 }
 function extrasSonidoNotificacion(){
-  const extra = {};
-  if(sonidoModo === "tono") extra.sound = sonidoTono;   // el plugin crea un canal con ese tono (assets/public)
-  if(!sonidoActivo) extra.silent = true;                // silenciado en la app → notificación muda
-  return extra;
+  // En Android 8+ el sonido vive en el canal, no en la notificación.
+  // Sonido = canal propio del WAV (lo crea el plugin con "sound"); silenciado = canal "mudo".
+  // `silent` es iOS-only, no hace nada en Android.
+  if(!sonidoActivo) return { channelId: "mudo" };
+  return { sound: "alerta.wav" };
+}
+// Canal sin sonido para cuando el usuario silencia la alerta (una sola vez, al arrancar)
+async function crearCanalMudo(){
+  if(!esNativo) return;
+  try{
+    await Capacitor.Plugins.LocalNotifications.createChannel({
+      id: "mudo",
+      name: "Avisos sin sonido",
+      description: "Recordatorios en silencio (sonido de alerta desactivado)",
+      importance: 3
+    });
+  }catch(e){}
 }
 async function notificarNativo(titulo, cuerpo){
   if(!esNativo || permisoNativo !== "granted") return;
@@ -1860,8 +1763,7 @@ async function revisarRecordatorios(){
   }
   if(avisos){
     vibrar(250);               // alerta: vibración larga (los toques sueltos siguen en 14 ms)
-    detenerPatronSonido();
-    reproducirSonidoAlerta({ veces: 3 });   // un solo patrón de 3 por lote, no uno por tarea
+    reproducirSonidoAlerta();  // una sola vez por lote, no uno por tarea
     if(esNativo) notificarNativo("Recordatorio", "Tienes "+avisos+(avisos===1?" recordatorio":" recordatorios")+" pendiente(s).");
   }
   if(cambio) guardarAvisos(set);
@@ -1898,7 +1800,7 @@ function iniciar(){
   setTab(vista.modo);
   atenderHash();
   pintarEstadoAvisos();
-  if(esNativo) pedirPermisoNativo();   // APK: único pedido de permiso, al arrancar
+  if(esNativo){ pedirPermisoNativo(); crearCanalMudo(); }   // APK: permiso único al arrancar + canal "mudo" para silenciar
   // Bienvenida: solo la primera vez (flag propio; no se confunde con datos existentes)
   try{
     if(!localStorage.getItem("mis-tareas-bienvenida")){
