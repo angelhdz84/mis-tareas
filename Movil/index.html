@@ -55,13 +55,21 @@
   /* ---------- Cabecera ---------- */
   .cima{
     position:sticky;top:0;z-index:20;background:var(--tarjeta);
-    border-bottom:1px solid var(--borde);padding:10px 14px 9px;
-    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    border-bottom:1px solid var(--borde);padding:16px 14px 10px;
   }
-  .cima-fila{display:flex;align-items:center;gap:10px}
-  .cima h1{font-size:1.02rem;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+  /* Area segura del movil (muesca/barra de estado) sin tocar el padding de arriba */
+  .cima::before{content:"";display:block;height:env(safe-area-inset-top,0px)}
+  .cima-fila{display:flex;align-items:center;gap:8px}
+  .cima h1{font-size:1.2rem;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;white-space:nowrap}
   .cima h1 .logo{width:22px;height:22px;flex:none}
   .cima .espacio{flex:1}
+  /* Pantallas muy estrechas (320 px): la cabecera no debe desbordar */
+  @media (max-width:359px){
+    .cima{padding-left:10px;padding-right:10px}
+    .cima-fila{gap:6px}
+    .cima h1{font-size:1.15rem}
+    .cima h1 .mini{display:none}
+  }
   .icon-btn{
     width:44px;height:44px;border-radius:13px;border:1px solid var(--borde);background:var(--fondo);
     display:inline-flex;align-items:center;justify-content:center;flex:none;
@@ -69,15 +77,10 @@
   }
   .icon-btn:active{transform:scale(.95)}
   .icon-btn .ico{width:19px;height:19px}
-  .recuento{display:flex;gap:6px;margin-top:9px;overflow-x:auto;scrollbar-width:none}
-  .recuento::-webkit-scrollbar{display:none}
-  .cuenta{
-    flex:none;background:var(--fondo);border:1px solid var(--borde);border-radius:99px;
-    padding:4px 11px;font-size:.78rem;color:var(--muted);display:inline-flex;align-items:center;gap:5px
-  }
-  .cuenta b{color:var(--texto);font-weight:800;font-variant-numeric:tabular-nums}
-  .cuenta.alerta{background:var(--rojo-suave);border-color:transparent;color:var(--rojo)}
-  .cuenta.alerta b{color:var(--rojo)}
+  /* Los contadores viven dentro de la tarjeta de progreso (sin pills que parezcan filtros) */
+  .progreso-global .resumen{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:.76rem;color:var(--muted)}
+  .progreso-global .resumen b{color:var(--texto);font-variant-numeric:tabular-nums}
+  .progreso-global .resumen .venc{color:var(--rojo);font-weight:700}
 
   /* ---------- Buscador y etiquetas ---------- */
   .buscar{display:flex;gap:8px;align-items:center;padding:11px 14px 4px}
@@ -90,14 +93,16 @@
   .buscar select{
     border:1px solid var(--borde);border-radius:12px;background:var(--tarjeta);padding:11px 8px;font-size:.86rem
   }
-  .pistas{display:flex;gap:7px;padding:8px 14px 2px;overflow-x:auto;scrollbar-width:none}
+  .pistas{display:flex;gap:7px;padding:8px 14px 2px;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%)}
   .pistas::-webkit-scrollbar{display:none}
   .pista{
     flex:none;border:1px solid var(--borde);background:var(--tarjeta);border-radius:99px;padding:10px 14px;
     min-height:44px;font-size:.82rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px
   }
   .pista.activa{font-weight:800;color:var(--texto);border-color:var(--azul);background:var(--azul-suave)}
-  .pista.peligro{color:#dc2626;border-color:#fecaca;background:#fef2f2}
+  .pista.peligro{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
   .pista.peligro.activa{color:#fff;border-color:#dc2626;background:#dc2626}
   :root[data-tema="oscuro"] .pista.peligro{color:#fca5a5;border-color:#7f1d1d;background:#2a0f0f}
   :root[data-tema="oscuro"] .pista.peligro.activa{color:#fff;border-color:#dc2626;background:#b91c1c}
@@ -106,7 +111,7 @@
   /* ---------- Secciones ---------- */
   .bloque{padding:14px 14px 0}
   .bloque-titulo{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
-  .bloque-titulo h2{font-size:.96rem;font-weight:800}
+  .bloque-titulo h2{font-size:1.1rem;font-weight:800}
   .bloque-titulo .num{
     background:var(--fondo);border:1px solid var(--borde);border-radius:99px;padding:1px 9px;
     font-size:.76rem;color:var(--muted);font-weight:700
@@ -118,8 +123,8 @@
   .sec-btn:active{background:var(--tarjeta)}
 
   /* ---------- Barra de progreso ---------- */
-  .progreso-global{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:12px 14px;margin:14px 14px 0}
-  .progreso-global .fila{display:flex;align-items:baseline;gap:8px}
+  .progreso-global{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:12px 14px;margin:12px 14px 0}
+  .progreso-global .fila{display:flex;align-items:center;gap:8px}
   .progreso-global .gran{font-size:1.55rem;font-weight:900;color:var(--azul);font-variant-numeric:tabular-nums}
   .progreso-global .det{font-size:.82rem;color:var(--muted)}
   .progreso-global .racha{
@@ -132,7 +137,15 @@
   :root[data-tema="oscuro"] mark{background:#854d0e;color:#fef9c3}
   .barra{height:7px;background:var(--fondo);border:1px solid var(--borde);border-radius:99px;margin-top:9px;overflow:hidden}
   .barra>div{height:100%;background:linear-gradient(90deg,var(--verde),#34d399);border-radius:99px;transition:width .45s ease}
-  .dias{display:flex;gap:5px;margin-top:11px;align-items:flex-end;height:44px}
+  .dias-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;
+    padding:0 6px;margin-left:0;font-size:.74rem;font-weight:800;color:var(--muted);border-radius:9px
+  }
+  .dias-toggle .ico{width:14px;height:14px}
+  .dias-toggle .chev{transition:transform .18s ease}
+  .dias-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .dias{display:flex;gap:5px;margin-top:4px;align-items:flex-end;height:44px}
+  .dias[hidden]{display:none}
   .dias .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
   .dias .barr{width:100%;background:var(--verde);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
   .dias .lbl{font-size:.68rem;color:var(--muted);font-weight:700}
@@ -170,17 +183,27 @@
     color:var(--muted);border:1px solid var(--borde);display:inline-flex;align-items:center;gap:4px
   }
   .ins .ico{width:12px;height:12px}
-  .ins.alta{color:var(--rojo);background:var(--rojo-suave);border-color:transparent}
+  .ins.alta{color:#b91c1c;background:var(--rojo-suave);border-color:transparent}
   .ins.media{color:#b45309;background:var(--ambar-suave);border-color:transparent}
   .ins.baja{color:var(--azul);background:var(--azul-suave);border-color:transparent}
-  .ins.hoy{background:var(--ambar);color:#fff;border-color:transparent}
+  .ins.hoy{background:var(--ambar);color:#1c1917;border-color:transparent}
   .ins.venc{background:var(--rojo);color:#fff;border-color:transparent}
   .ins.recur{color:var(--violeta);background:var(--violeta-suave);border-color:transparent}
   .ins.rec{color:#0f766e;background:var(--verde-suave);border-color:transparent}
   .ins.tag{color:#fff;border-color:transparent;font-weight:700}
+  /* Tema oscuro: fondos pastel piden texto claro; fondos claros piden texto oscuro */
+  :root[data-tema="oscuro"] .ins.alta{color:#fca5a5}
+  :root[data-tema="oscuro"] .ins.media{color:#fbbf24}
+  :root[data-tema="oscuro"] .ins.baja{color:#93c5fd}
+  :root[data-tema="oscuro"] .ins.recur{color:#c4b5fd}
+  :root[data-tema="oscuro"] .ins.rec{color:#5eead4}
+  :root[data-tema="oscuro"] .ins.venc{color:#1c1917}
+  :root[data-tema="oscuro"] .marca.on .ico,
+  :root[data-tema="oscuro"] .sub.on .cuad .ico,
+  :root[data-tema="oscuro"] .fila-sub.on .cuad .ico{color:#06281d}
   /* Subtareas plegables: cabecera + altura animada (0fr→1fr, sin JS de scroll) */
   .subs-cab{
-    display:flex;align-items:center;gap:7px;width:100%;margin-top:9px;padding:9px 4px;min-height:40px;
+    display:flex;align-items:center;gap:7px;width:100%;margin-top:9px;padding:9px 4px;min-height:44px;
     background:var(--fondo);border:1px solid var(--borde);border-radius:10px;
     font-size:.78rem;font-weight:700;color:var(--muted)
   }
@@ -193,18 +216,18 @@
   .subs-inner{overflow:hidden;min-height:0}
   /* Añadir subtarea desde la tarjeta */
   .sub-addbtn{
-    display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:10px 8px;min-height:42px;
+    display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:10px 8px;min-height:44px;
     background:transparent;border:1px dashed var(--borde);border-radius:10px;
     font-size:.8rem;font-weight:700;color:var(--soft)
   }
   .sub-addbtn .ico{width:14px;height:14px}
   .sub-rapida{display:flex;gap:6px;margin-top:6px}
   .sub-rapida input{
-    flex:1;min-width:0;padding:10px 12px;min-height:42px;font-size:.85rem;
+    flex:1;min-width:0;padding:10px 12px;min-height:44px;font-size:.85rem;
     border:1px solid var(--borde);border-radius:10px;background:var(--fondo);color:var(--texto)
   }
   .sub-rapida button{
-    flex:none;width:44px;min-height:42px;border-radius:10px;border:1px solid var(--azul);
+    flex:none;width:44px;min-height:44px;border-radius:10px;border:1px solid var(--azul);
     background:var(--azul-suave);color:var(--azul);font-size:1.15rem;font-weight:800
   }
   .subs{margin-top:7px;display:flex;flex-direction:column;gap:1px}
@@ -219,17 +242,19 @@
   .sub.on .cuad{background:var(--verde);border-color:var(--verde)}
   .sub.on .cuad .ico{color:#fff}
   .sub.on span{text-decoration:line-through;color:var(--soft)}
-  .acciones{display:flex;gap:2px;margin-top:9px;flex-wrap:wrap}
+  .acciones{display:flex;gap:2px;margin-top:9px;flex-wrap:nowrap}
   .acciones button{
-    border-radius:10px;padding:10px 12px;min-height:44px;font-size:.8rem;color:var(--muted);
-    display:inline-flex;align-items:center;gap:5px
+    border-radius:10px;padding:10px 12px;min-height:44px;min-width:44px;font-size:.8rem;color:var(--muted);
+    display:inline-flex;align-items:center;gap:5px;flex:none
   }
   .acciones button .ico{width:15px;height:15px}
   .acciones button:active{background:var(--fondo)}
   .acciones .mov{
-    margin-left:auto;border:1px solid var(--borde);background:var(--fondo);font-weight:700;font-size:.8rem;
-    border-radius:10px;padding:9px 9px;min-height:44px;color:var(--muted)
+    flex:1 1 auto;min-width:0;margin-left:auto;border:1px solid var(--borde);background:var(--fondo);font-weight:700;font-size:.8rem;
+    border-radius:10px;padding:9px 8px;min-height:44px;color:var(--muted)
   }
+  /* En móvil el botón Editar va solo con icono para que el select de estado quepa en una fila */
+  @media (max-width:399px){ .acciones [data-act="editar"] .lbl{display:none} }
 
   /* ---------- Calendario (semana) ---------- */
   .cal-cab{display:flex;align-items:center;gap:8px;padding:0 14px;margin-top:14px}
@@ -256,14 +281,14 @@
   }
   #fab:active{transform:scale(.94)}
   #fab .ico{width:26px;height:26px}
+  :root[data-tema="oscuro"] #fab{color:#0b1220}
 
-  /* Sugerencia: continuar la última tarea incompleta (junto al FAB) */
+  /* Sugerencia: continuar la tarea más próxima (en flujo, bajo el buscador) */
   #sugerencia{
-    position:fixed;right:16px;bottom:calc(var(--barra-alto) + env(safe-area-inset-bottom,0px) + 86px);
-    max-width:calc(100vw - 96px);z-index:34;display:flex;align-items:center;gap:8px;
-    padding:10px 14px;min-height:44px;border-radius:99px;border:1px solid var(--borde);
-    background:var(--tarjeta);color:var(--texto);box-shadow:var(--sombra-lg);
-    font-size:.8rem;font-weight:700;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+    display:flex;align-items:center;gap:8px;margin:10px 14px 0;width:calc(100% - 28px);
+    padding:10px 14px;min-height:44px;border-radius:12px;border:1px dashed var(--borde);
+    background:var(--tarjeta);color:var(--texto);
+    font-size:.82rem;font-weight:700;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
   }
   #sugerencia .ico{width:15px;height:15px;flex:none;color:var(--azul)}
   #sugerencia span{overflow:hidden;text-overflow:ellipsis}
@@ -292,7 +317,7 @@
   @keyframes sube{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
   .asidero{width:38px;height:4px;border-radius:99px;background:var(--borde);margin:9px auto 2px}
   .hoja{padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px))}
-  .hoja h2{font-size:1.06rem;font-weight:800;margin-bottom:12px}
+  .hoja h2{font-size:1.15rem;font-weight:800;margin-bottom:12px}
   .campo{margin-bottom:12px}
   .campo>label{display:block;font-size:.78rem;font-weight:800;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
   .campo input,.campo textarea,.campo select{
@@ -300,6 +325,8 @@
   }
   .campo textarea{min-height:64px;resize:vertical}
   .doble{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* En pantallas estrechas el select «Se repite» se cortaba: una columna */
+  @media (max-width:380px){ .doble{grid-template-columns:1fr} }
   .error-campo{display:none;margin-top:5px;font-size:.78rem;color:var(--rojo);font-weight:700}
   .error-campo.visible{display:block}
   .tips{margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:11px;font-size:.88rem;line-height:1.45;color:var(--muted)}
@@ -328,12 +355,22 @@
   .prioridad-seg button.on-media{background:var(--ambar);border-color:var(--ambar);color:#fff}
   .prioridad-seg button.on-baja{background:var(--azul);border-color:var(--azul);color:#fff}
   .botones{display:flex;gap:9px;margin-top:16px}
+  /* Acción primaria siempre visible al rellenar el formulario (dialog hace scroll) */
+  .hoja .botones{
+    position:sticky;bottom:0;z-index:2;background:var(--tarjeta);
+    margin:16px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid var(--borde)
+  }
   .btn{border:1px solid var(--borde);background:var(--fondo);border-radius:13px;padding:13px 15px;font-weight:700;font-size:.92rem;flex:1}
   .btn.primario{background:var(--azul);border-color:var(--azul);color:#fff;flex:2}
   .btn.peligro{background:transparent;border-color:var(--rojo);color:var(--rojo);flex:none;width:56px}
+  :root[data-tema="oscuro"] .btn.primario{color:#0b1220}
+  :root[data-tema="oscuro"] .prioridad-seg button.on-alta,
+  :root[data-tema="oscuro"] .prioridad-seg button.on-baja{color:#0b1220}
+  :root[data-tema="oscuro"] .prioridad-seg button.on-media{color:#1c1917}
   .sugerencias{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
   .sugerencias button{
-    border:1px solid var(--borde);background:var(--fondo);border-radius:99px;padding:8px 13px;min-height:40px;
+    border:1px solid var(--borde);background:var(--fondo);border-radius:99px;padding:8px 13px;min-height:44px;
     font-size:.78rem;font-weight:700;color:var(--muted)
   }
 
@@ -352,7 +389,7 @@
   .estado-avisos .ico{width:19px;height:19px;color:var(--azul);flex:none}
   .estado-avisos b{font-size:.88rem}
   .estado-avisos small{display:block;font-size:.76rem;color:var(--soft);margin-top:2px}
-  .estado-avisos small.bloqueado{color:#dc2626;font-weight:700}
+  .estado-avisos small.bloqueado{color:var(--rojo);font-weight:700}
   .bloque-sonido{margin-top:14px;padding-top:12px;border-top:1px dashed var(--borde)}
   .fila-sonido{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .fila-sonido select{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:12px;background:var(--fondo);font-size:.9rem}
@@ -377,7 +414,7 @@
   }
   #avisoTexto{flex:1}
   #aviso.visible{transform:none}
-  #aviso button{background:var(--tarjeta);color:var(--texto);border-radius:9px;padding:7px 13px;font-weight:800;font-size:.82rem}
+  #aviso button{background:var(--tarjeta);color:var(--texto);border-radius:9px;padding:10px 14px;min-height:44px;font-weight:800;font-size:.82rem}
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001s !important;transition-duration:.001s !important}
   }
@@ -399,14 +436,13 @@
         <circle cx="370" cy="370" r="105" fill="#059669" stroke="#fff" stroke-width="10"/>
         <path d="M 320 370 L 358 410 L 425 335" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      Mis Tareas <span style="font-weight:500;color:var(--soft);font-size:.8rem">mini</span>
+      Mis Tareas <span class="mini" style="font-weight:500;color:var(--soft);font-size:.8rem">mini</span>
     </h1>
     <span class="espacio"></span>
     <button class="icon-btn" id="btnCopias" title="Copias de seguridad" aria-label="Copias de seguridad"></button>
     <button class="icon-btn" id="btnSonido" title="Ajustar sonido de alerta (mantén pulsado para silenciar)" aria-label="Ajustar sonido de alerta (mantén pulsado para silenciar)" aria-pressed="true"></button>
     <button class="icon-btn" id="btnTema" title="Cambiar tema" aria-label="Cambiar tema"></button>
   </div>
-  <div class="recuento" id="recuento"></div>
 </div>
 
 <div class="buscar">
@@ -420,15 +456,16 @@
 </div>
 <div class="pistas" id="pistas"></div>
 
+<button id="sugerencia" hidden></button>
+
 <main id="app"></main>
 
-<button id="sugerencia" hidden></button>
 <button id="fab" title="Nueva tarea" aria-label="Nueva tarea"></button>
 
 <nav id="tabs" role="tablist" aria-label="Vistas">
-  <button id="tabHoy" class="activa" role="tab" aria-selected="true" aria-label="Vista Hoy"></button>
-  <button id="tabLista" role="tab" aria-selected="false" aria-label="Vista Lista"></button>
-  <button id="tabSemana" role="tab" aria-selected="false" aria-label="Vista Semana"></button>
+  <button id="tabHoy" class="activa" role="tab" aria-selected="true"></button>
+  <button id="tabLista" role="tab" aria-selected="false"></button>
+  <button id="tabSemana" role="tab" aria-selected="false"></button>
 </nav>
 
 <dialog id="hoja">
@@ -479,7 +516,7 @@
     </div>
     <div class="campo">
       <label for="fTagInput">Etiquetas</label>
-      <input id="fTagInput" type="text" placeholder="Escribe y pulsa listo">
+      <input id="fTagInput" type="text" placeholder="Escribe y pulsa Enter o coma">
       <div class="chips-form" id="tagsForm"></div>
     </div>
     <div class="campo">
@@ -498,6 +535,19 @@
   </form>
 </dialog>
 
+<dialog id="confCopia" aria-labelledby="confCopiaTitulo">
+  <div class="asidero"></div>
+  <div class="hoja">
+    <h2 id="confCopiaTitulo">Sustituir tus tareas</h2>
+    <p id="confCopiaTexto" style="font-size:.9rem;color:var(--muted)"></p>
+    <p class="nota-sonido">Antes de sustituir se guarda el estado actual: podrás deshacerlo desde el aviso.</p>
+    <div class="botones">
+      <button type="button" class="btn" id="btnCancelarCopia">Cancelar</button>
+      <button type="button" class="btn primario" id="btnSustituirCopia">Sustituir</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="hojaCopias">
   <div class="asidero"></div>
   <div class="hoja">
@@ -511,6 +561,7 @@
     <button class="opcion" id="btnPegarCopia"><span id="icoPegar"></span><span>Pegar el JSON<small>Si no puedes abrir el archivo</small></span></button>
     <label for="areaPegar" class="sr-only">Pegar contenido JSON</label>
     <textarea id="areaPegar" class="oculto" rows="5" placeholder="Pega aquí el contenido del .json" aria-label="Pegar contenido JSON de la copia" style="width:100%;margin-top:10px;padding:11px;border:1px solid var(--borde);border-radius:12px;background:var(--fondo)"></textarea>
+    <button type="button" class="btn" id="btnCargarPegado" style="margin-top:10px;display:none">Cargar el JSON pegado</button>
     <div class="botones"><button type="button" class="btn" id="btnCerrarCopias">Cerrar</button></div>
   </div>
 </dialog>
@@ -739,6 +790,16 @@ function colorDeTag(tag){
   }
   return coloresTag[tag];
 }
+// Texto legible sobre el color de una etiqueta (WCAG AA en los dos temas)
+function textoSobre(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if(!m) return "#fff";
+  const n = parseInt(m[1], 16);
+  const canal = v => { v/=255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+  const L = 0.2126*canal(n>>16 & 255) + 0.7152*canal(n>>8 & 255) + 0.0722*canal(n & 255);
+  const claro = (1.05)/(L+0.05), oscuro = (L+0.05)/0.0596;
+  return claro >= oscuro ? "#fff" : "#1c1917";
+}
 
 /* ---------- Estado ---------- */
 let tareas = [];
@@ -748,6 +809,9 @@ let formTags = [];
 let formSubs = [];
 let formPrio = "media";
 let ultimoBorrado = null;
+let copiaPrevia = null;          // estado anterior a restaurar una copia (deshacer)
+let diasAbiertos = false;        // barras de los últimos 7 días (plegadas por defecto)
+let pistasAbiertas = false;      // etiquetas extra en la fila de filtros
 let vista = { modo:"hoy", busqueda:"", prioridad:"", etiqueta:null, soloVencidas:false };
 let calSemanaOffset = 0;
 
@@ -794,7 +858,7 @@ function tarjeta(t){
   }
   if(t.recur!=="no") insignias += '<span class="ins recur">'+ico("repetir")+(t.recur==="diaria"?"Diaria":t.recur==="semanal"?"Semanal":"Mensual")+'</span>';
   if(t.recordatorio) insignias += '<span class="ins rec">'+ico("campana")+esc(recordatorioBonito(t.recordatorio))+'</span>';
-  t.etiquetas.forEach(e=>{ insignias += '<span class="ins tag" style="background:'+colorDeTag(e)+'"># '+esc(e)+'</span>'; });
+  t.etiquetas.forEach(e=>{ const bg = colorDeTag(e); insignias += '<span class="ins tag" style="background:'+bg+';color:'+textoSobre(bg)+'"># '+esc(e)+'</span>'; });
 
   const sig = {pendiente:"En progreso", "progreso":"Pausada", pausada:"Pendiente", completada:"Pendiente"}[t.estado];
   const estadoOpciones = ESTADOS.map(e=>'<option value="'+e.id+'"'+(e.id===t.estado?" selected":"")+'>'+e.nombre+'</option>').join("");
@@ -826,7 +890,7 @@ function tarjeta(t){
                 + 'aria-label="Añadir subtarea a '+esc(t.titulo)+'"><button type="button" data-act="subadd" aria-label="Añadir">+</button></div>'
             + '</div></div>')
       + '<div class="acciones">'
-        + '<button data-act="editar">'+ico("lapiz")+'Editar</button>'
+        + '<button data-act="editar" aria-label="Editar" title="Editar">'+ico("lapiz")+'<span class="lbl">Editar</span></button>'
         + '<button data-act="duplicar" aria-label="Duplicar">'+ico("copiar")+'</button>'
         + '<button data-act="borrar" aria-label="Borrar">'+ico("papelera")+'</button>'
         + '<select class="mov" data-act="estado" aria-label="Mover a otro estado">'+estadoOpciones+'</select>'
@@ -980,7 +1044,9 @@ function grupo(titulo, lista, opcionVacio, idDia){
   }
   if(idDia){
     const mas = document.createElement("button");
-    mas.className = "enlace"; mas.type = "button"; mas.textContent = "+ añadir";
+    mas.className = "enlace"; mas.type = "button"; mas.textContent = "+";
+    mas.setAttribute("aria-label", "Añadir tarea" + (idDia ? " el " + idDia : ""));
+    mas.title = "Añadir tarea";
     mas.onclick = ()=>abrirHoja(null, idDia);
     accionesCab.appendChild(mas);
   }
@@ -1004,7 +1070,6 @@ function grupo(titulo, lista, opcionVacio, idDia){
 function render(){
   const app = document.getElementById("app");
   app.innerHTML = "";
-  renderRecuento();
   renderPistas();
   if(vista.modo==="hoy") renderHoy(app);
   else if(vista.modo==="lista") renderLista(app);
@@ -1012,30 +1077,18 @@ function render(){
   renderSugerencia();
 }
 
-/* Idea «continuar»: si hay algo empezado (o lo último pendiente), el FAB lo sugiere */
+/* Idea «continuar»: la tarea más próxima entre las empezadas o pendientes */
 function renderSugerencia(){
   const btn = document.getElementById("sugerencia");
   const empezadas = tareas.filter(t=>t.estado==="progreso" || t.estado==="pausada");
-  const pendientes = tareas.filter(t=>t.estado==="pendiente");
-  const candidata = empezadas[0] || pendientes[pendientes.length-1];
+  const pendientes = tareas.filter(t=>t.estado==="pendiente")
+    .sort((a,b)=> (a.fecha||"9999-12-31").localeCompare(b.fecha||"9999-12-31"));
+  const candidata = empezadas[0] || pendientes[0];
   if(!candidata || document.getElementById("hoja").open){ btn.hidden = true; return; }
   btn.hidden = false;
   btn.innerHTML = ico(empezadas.length ? "reloj" : "adelante") + '<span>' + esc(candidata.titulo) + '</span>';
   btn.title = "Continuar: " + candidata.titulo;
   btn.onclick = ()=>abrirHoja(candidata);
-}
-
-function renderRecuento(){
-  const pendientes = tareas.filter(t=>t.estado!=="completada");
-  const hoy = pendientes.filter(t=>t.fecha && diasHasta(t.fecha)===0).length;
-  const venc = pendientes.filter(esVencida).length;
-  const sinFecha = pendientes.filter(t=>!t.fecha).length;
-  const hechas = tareas.filter(t=>t.estado==="completada").length;
-  document.getElementById("recuento").innerHTML =
-      '<span class="cuenta">Hoy <b>'+hoy+'</b></span>'
-    + '<span class="cuenta'+(venc?" alerta":"")+'">Vencidas <b>'+venc+'</b></span>'
-    + '<span class="cuenta">Sin fecha <b>'+sinFecha+'</b></span>'
-    + '<span class="cuenta">Hechas <b>'+hechas+'</b></span>';
 }
 
 function renderPistas(){
@@ -1056,13 +1109,25 @@ function renderPistas(){
     bVenc.onclick = ()=>{ vista.soloVencidas = !vista.soloVencidas; vista.etiqueta=null; render(); };
     c.appendChild(bVenc);
   }
-  etiquetas.forEach(e=>{
+  // Con muchas etiquetas, solo las primeras y un chip +N (evita una fila de 9 filtros)
+  const LIMITE = 4;
+  const activaOculta = vista.etiqueta && etiquetas.indexOf(vista.etiqueta) >= LIMITE;
+  const visibles = (pistasAbiertas || activaOculta) ? etiquetas : etiquetas.slice(0, LIMITE);
+  visibles.forEach(e=>{
     const b = document.createElement("button");
     b.className = "pista"+(vista.etiqueta===e?" activa":"");
     b.innerHTML = '<span class="punto" style="background:'+colorDeTag(e)+'"></span># '+esc(e);
     b.onclick = ()=>{ vista.etiqueta = vista.etiqueta===e ? null : e; render(); };
     c.appendChild(b);
   });
+  if(etiquetas.length > LIMITE){
+    const mas = document.createElement("button");
+    mas.className = "pista";
+    mas.textContent = pistasAbiertas ? "Ver menos" : "+"+(etiquetas.length-LIMITE)+" más";
+    mas.setAttribute("aria-expanded", pistasAbiertas ? "true" : "false");
+    mas.onclick = ()=>{ pistasAbiertas = !pistasAbiertas; renderPistas(); };
+    c.appendChild(mas);
+  }
 }
 
 function renderHoy(app){
@@ -1077,13 +1142,24 @@ function renderHoy(app){
   const prog = document.createElement("div");
   prog.className = "progreso-global";
   const racha = rachaDias();
-  prog.innerHTML = '<div class="fila"><span class="gran">'+pct+'%</span>'
-    + '<span class="det">'+hechas+' de '+total+' tareas completadas</span>'
-    + (racha ? '<span class="racha" title="Días seguidos completando al menos una tarea">'+ico("llama")+racha+' d</span>' : '')
-    + '</div>'
-    + '<div class="barra"><div style="width:'+pct+'%"></div></div>';
+  const hoyN = tareas.filter(t=>t.estado!=="completada" && t.fecha && diasHasta(t.fecha)===0).length;
+  const sinFechaN = tareas.filter(t=>t.estado!=="completada" && !t.fecha).length;
+  const vencN = tareas.filter(esVencida).length;
+  const fila = document.createElement("div");
+  fila.className = "fila";
+  fila.innerHTML = '<span class="gran">'+pct+'%</span>'
+    + '<span class="det">'+hechas+' de '+total+' completadas</span>'
+    + (racha ? '<span class="racha" title="Días seguidos completando al menos una tarea">'+ico("llama")+racha+' d</span>' : '');
+  const btnDias = document.createElement("button");
+  btnDias.type = "button";
+  btnDias.className = "dias-toggle";
+  btnDias.setAttribute("aria-expanded", diasAbiertos ? "true" : "false");
+  btnDias.setAttribute("aria-label", "Ver los últimos 7 días");
+  btnDias.title = "Últimos 7 días";
+  btnDias.innerHTML = ico("calendario") + '<span class="chev">' + ico("flechaAbajo") + '</span>';
   const dias = document.createElement("div");
   dias.className = "dias";
+  dias.hidden = !diasAbiertos;
   for(let i=6;i>=0;i--){
     const d = new Date(); d.setDate(d.getDate()-i);
     const clave = aStr(d);
@@ -1096,6 +1172,20 @@ function renderHoy(app){
       + '<div class="barr" style="height:'+Math.round(n/maxHoy*30)+'px;'+(n?"":"opacity:.15")+'"></div>'
       + '<span class="lbl">'+DIAS_CORTO[diaSemana(d)]+'</span></div>';
   }
+  btnDias.onclick = ()=>{
+    diasAbiertos = !diasAbiertos;
+    dias.hidden = !diasAbiertos;
+    btnDias.setAttribute("aria-expanded", diasAbiertos ? "true" : "false");
+  };
+  fila.appendChild(btnDias);
+  prog.appendChild(fila);
+  fila.insertAdjacentHTML("afterend", '<div class="barra"><div style="width:'+pct+'%"></div></div>'
+    + '<div class="resumen">'
+    + '<span>Hoy <b>'+hoyN+'</b></span>'
+    + '<span'+(vencN?' class="venc"':'')+'>Vencidas <b>'+vencN+'</b></span>'
+    + '<span>Sin fecha <b>'+sinFechaN+'</b></span>'
+    + '<span>Hechas <b>'+hechas+'</b></span>'
+    + '</div>');
   prog.appendChild(dias);
   app.appendChild(prog);
 
@@ -1114,8 +1204,8 @@ function renderLista(app){
   const pend = filtrar(tareas.filter(t=>t.estado!=="completada"));
   const done = filtrar(tareas.filter(t=>t.estado==="completada"));
   if(!tareas.length){ app.appendChild(bloqueVacio("Aún no hay tareas. Pulsa el botón + para crear la primera.")); return; }
-  anadir(app, grupo("Por hacer ("+pend.length+")", pend, "No queda nada pendiente."));
-  if(done.length) anadir(app, grupo("Completadas ("+done.length+")", done, false));
+  anadir(app, grupo("Por hacer", pend, "No queda nada pendiente."));
+  if(done.length) anadir(app, grupo("Completadas", done, false));
 }
 
 function renderSemana(app){
@@ -1245,7 +1335,7 @@ function renderTagsForm(){
   c.innerHTML = "";
   formTags.forEach(tag=>{
     const chip = document.createElement("span");
-    chip.className = "chip-tag"; chip.style.background = colorDeTag(tag);
+    chip.className = "chip-tag"; chip.style.background = colorDeTag(tag); chip.style.color = textoSobre(colorDeTag(tag));
     chip.textContent = tag;
     const col = document.createElement("button");
     col.type = "button"; col.className = "color"; col.title = "Cambiar color";
@@ -1308,7 +1398,7 @@ function abrirHoja(t, fechaInicial){
   document.getElementById("sugerencia").hidden = true;   // no tapar la hoja
   guardarFocoDialogo(hoja);
   hoja.showModal();
-  setTimeout(()=>document.getElementById(t ? "fTitulo" : "fTitulo").focus(), 120);
+  setTimeout(()=>document.getElementById("fTitulo").focus(), 120);
 }
 document.getElementById("fab").onclick = ()=>abrirHoja(null);
 document.getElementById("btnCerrarHoja").onclick = ()=>{ hoja.close(); renderSugerencia(); };
@@ -1422,6 +1512,7 @@ function aplicarTema(tema){
   document.documentElement.dataset.tema = tema==="oscuro" ? "oscuro" : "";
   const boton = document.getElementById("btnTema");
   boton.innerHTML = ico(tema==="oscuro" ? "sol" : "luna");
+  boton.setAttribute("aria-pressed", tema==="oscuro" ? "true" : "false");
   const meta = document.getElementById("metaThemeColor");
   if(meta) meta.setAttribute("content", tema==="oscuro" ? "#0b1220" : "#f8fafc");
 }
@@ -1434,16 +1525,24 @@ document.getElementById("btnTema").onclick = ()=>{
 
 /* ---------- Avisos y vibración ---------- */
 let avisoTimer = null;
-function avisar(texto, conDeshacer){
+function avisar(texto, conDeshacer, etiquetaAccion){
   document.getElementById("avisoTexto").textContent = texto;
   const boton = document.getElementById("avisoAccion");
+  boton.textContent = etiquetaAccion || "Deshacer";
   boton.classList.toggle("oculto", !conDeshacer);
   document.getElementById("aviso").classList.add("visible");
   clearTimeout(avisoTimer);
-  avisoTimer = setTimeout(()=>document.getElementById("aviso").classList.remove("visible"), 4800);
+  avisoTimer = setTimeout(()=>document.getElementById("aviso").classList.remove("visible"), conDeshacer ? 9000 : 4800);
 }
 document.getElementById("avisoAccion").onclick = ()=>{
-  if(ultimoBorrado){
+  if(copiaPrevia){
+    // Deshacer una restauración: vuelve el estado anterior completo
+    tareas = copiaPrevia.tareas;
+    coloresTag = copiaPrevia.coloresTag;
+    copiaPrevia = null;
+    try{ localStorage.removeItem("mis-tareas-previo"); }catch(e){}
+    guardar(); render();
+  }else if(ultimoBorrado){
     tareas.splice(Math.min(ultimoBorrado.indice, tareas.length), 0, ultimoBorrado.tarea);
     programarRecordatorio(ultimoBorrado.tarea);   // deshacer: reprograma la alarma
     ultimoBorrado = null; guardar(); render();
@@ -1595,6 +1694,7 @@ document.getElementById("btnCerrarSonido").onclick = ()=>{ hojaSonido.close(); }
 document.getElementById("btnCerrarCopias").onclick = ()=>{
   hojaCopias.close();
   document.getElementById("areaPegar").classList.add("oculto");
+  document.getElementById("btnCargarPegado").style.display = "none";
 };
 document.getElementById("btnPermisoAvisos").onclick = ()=>pedirPermisoNativo();
 document.getElementById("btnEntendido").onclick = ()=>{
@@ -1602,7 +1702,10 @@ document.getElementById("btnEntendido").onclick = ()=>{
   document.getElementById("bienvenida").close();
 };
 document.getElementById("btnPegarCopia").onclick = ()=>{
-  document.getElementById("areaPegar").classList.toggle("oculto");
+  const area = document.getElementById("areaPegar");
+  const oculto = area.classList.toggle("oculto");
+  document.getElementById("btnCargarPegado").style.display = oculto ? "none" : "";
+  if(!oculto) area.focus();
 };
 document.getElementById("btnGuardarCopia").onclick = async ()=>{
   const texto = JSON.stringify(tareas, null, 2);
@@ -1642,6 +1745,7 @@ function textoBase64(texto){
   for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
+let copiaPendiente = null;   // copia validada, a la espera de confirmación
 function importarDesdeTexto(texto){
   try{
     const datos = JSON.parse(texto);
@@ -1650,18 +1754,42 @@ function importarDesdeTexto(texto){
     const limpias = lista.filter(t=>t && typeof t.titulo==="string").map(normalizar);
     if(!limpias.length) throw new Error("vacío");
     limpias.forEach(t=>t.etiquetas.forEach(colorDeTag));
-    if(!confirm("Se cargarán "+limpias.length+" tareas y se sustituirán las "+tareas.length+" actuales. ¿Continuar?")) return;
-    tareas = limpias;
-    coloresTag = (datos && datos.coloresTag) ? datos.coloresTag : {};
-    guardar(); render();
-    hojaCopias.close();
-    avisar("Copias cargadas: "+limpias.length+" tareas", false);
+    copiaPendiente = { tareas: limpias, coloresTag: (datos && datos.coloresTag) ? datos.coloresTag : {} };
+    document.getElementById("confCopiaTexto").textContent =
+      "La copia trae "+limpias.length+(limpias.length===1?" tarea":" tareas")+
+      " y ahora tienes "+tareas.length+(tareas.length===1?" tarea":" tareas")+
+      ". Las actuales se sustituirán por las de la copia.";
+    document.getElementById("confCopia").showModal();
   }catch(e){ avisar("Ese archivo no es una copia válida de Mis Tareas."); }
 }
-document.getElementById("areaPegar").addEventListener("blur", ()=>{
+// Sustitución confirmada: guarda el estado actual para poder deshacer
+function sustituirConCopia(){
+  if(!copiaPendiente) return;
+  const anterior = { tareas: tareas.slice(), coloresTag: Object.assign({}, coloresTag) };
+  try{ localStorage.setItem("mis-tareas-previo", JSON.stringify({ tareas: anterior.tareas, coloresTag: anterior.coloresTag, fecha: Date.now() })); }catch(e){}
+  tareas = copiaPendiente.tareas;
+  coloresTag = copiaPendiente.coloresTag;
+  copiaPendiente = null;
+  copiaPrevia = anterior;
+  guardar(); render();
+  document.getElementById("confCopia").close();
+  hojaCopias.close();
+  document.getElementById("areaPegar").classList.add("oculto");
+  document.getElementById("btnCargarPegado").style.display = "none";
+  document.getElementById("areaPegar").value = "";
+  avisar("Copia cargada: "+tareas.length+" tareas. Deshacer", true);
+}
+document.getElementById("btnSustituirCopia").onclick = sustituirConCopia;
+document.getElementById("btnCancelarCopia").onclick = ()=>{
+  copiaPendiente = null;
+  document.getElementById("confCopia").close();
+};
+// Importación explícita del texto pegado (nunca en blur: cerrar la hoja no debe sustituir nada)
+document.getElementById("btnCargarPegado").onclick = ()=>{
   const texto = document.getElementById("areaPegar").value.trim();
-  if(texto.length>2) importarDesdeTexto(texto);
-});
+  if(texto.length > 2) importarDesdeTexto(texto);
+  else avisar("Pega primero el contenido del JSON.", false);
+};
 
 /* ---------- Notificaciones de sistema (APK, @capacitor/local-notifications) ---------- */
 /* En el navegador queda la Web Notification de arriba; en el APK hace falta el plugin:
@@ -1800,6 +1928,14 @@ function iniciar(){
   setTab(vista.modo);
   atenderHash();
   pintarEstadoAvisos();
+  // Si la app se cerró tras sustituir una copia, el respaldo sigue ahí: se ofrece recuperarlo
+  try{
+    const p = JSON.parse(localStorage.getItem("mis-tareas-previo") || "null");
+    if(p && Array.isArray(p.tareas) && p.tareas.length){
+      copiaPrevia = { tareas: p.tareas.map(normalizar), coloresTag: p.coloresTag || {} };
+      avisar("Puedes recuperar tus " + copiaPrevia.tareas.length + " tareas anteriores.", true, "Recuperar");
+    }
+  }catch(e){}
   if(esNativo){ pedirPermisoNativo(); crearCanalMudo(); }   // APK: permiso único al arrancar + canal "mudo" para silenciar
   // Bienvenida: solo la primera vez (flag propio; no se confunde con datos existentes)
   try{
@@ -1826,3 +1962,4 @@ if("serviceWorker" in navigator && !esNativo && /^https?:$/.test(location.protoc
 </script>
 </body>
 </html>
+
