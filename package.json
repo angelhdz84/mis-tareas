@@ -1,6 +1,6 @@
 {
   "name": "mis-tareas-pc",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Mis Tareas - Aplicación de escritorio 100% local para gestionar tus tareas",
   "private": true,
   "main": "electron/main.js",
