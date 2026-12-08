@@ -80,11 +80,13 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Preparar archivos con la versión en el nombre
+      - name: Preparar archivos (versión + enlace estable)
         run: |
           mkdir -p salida
           version=$(node -p "require('./package.json').version")
           cp android/app/build/outputs/apk/debug/app-debug.apk "salida/MisTareasMini-$version-debug.apk"
+          # Nombre fijo: el QR de descarga no cambia entre versiones.
+          cp android/app/build/outputs/apk/debug/app-debug.apk "salida/MisTareasMini-debug.apk"
           if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
             cp android/app/build/outputs/apk/release/app-release.apk "salida/MisTareasMini-$version-release.apk"
           fi
@@ -108,9 +110,13 @@ jobs:
           prerelease: true
           draft: false
           fail_on_unmatched_files: true
-          files: salida/MisTareasMini-*-debug.apk
+          files: |
+            salida/MisTareasMini-*-debug.apk
+            salida/MisTareasMini-debug.apk
           body: |
             APK de **debug** de la rama móvil, compilada por GitHub Actions en el commit `${{ github.sha }}`.
+
+            **Enlace estable (QR):** https://github.com/${{ github.repository }}/releases/download/apk-latest/MisTareasMini-debug.apk
 
             Cómo instalarla: descarga el `.apk`, ábrelo en el teléfono y permite «instalar de orígenes
             desconocidos» para tu navegador. Los datos viven solo en el dispositivo; usa
