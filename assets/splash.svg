@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">
+  <!-- Pantalla de arranque: crema de fondo, icono centrado. -->
+  <rect width="2732" height="2732" fill="#F6F4EC"/>
+  <g transform="translate(986 986) scale(0.7421875)">
+    <rect width="1024" height="1024" rx="232" fill="#15171B"/>
+    <rect x="232" y="160" width="560" height="704" rx="96" fill="#F6F4EC"/>
+    <circle cx="376" cy="352" r="56" fill="#F0B429"/>
+    <path d="M348 353 L368 373 L406 329" fill="none" stroke="#15171B" stroke-width="20"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="464" y="330" width="248" height="44" rx="22" fill="#15171B"/>
+    <circle cx="376" cy="512" r="50" fill="none" stroke="#15171B" stroke-opacity=".38" stroke-width="12"/>
+    <rect x="464" y="490" width="200" height="44" rx="22" fill="#15171B" fill-opacity=".30"/>
+    <circle cx="376" cy="672" r="50" fill="none" stroke="#15171B" stroke-opacity=".38" stroke-width="12"/>
+    <rect x="464" y="650" width="232" height="44" rx="22" fill="#15171B" fill-opacity=".30"/>
+  </g>
+</svg>

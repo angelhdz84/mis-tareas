@@ -1,7 +1,7 @@
 /* Service worker de Mis Tareas (PWA, 100 % offline).
    Estrategia: cache-first con actualización en segundo plano (stale-while-revalidate)
    y copia de seguridad del index.html para las navegaciones sin conexión. */
-const CACHE = "mis-tareas-v3";
+const CACHE = "mis-tareas-v4";
 const PRECACHE = [
   "./",
   "./index.html",

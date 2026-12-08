@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Variante simplificada para 16/24 px: solo tarjeta, círculo y check grueso. -->
+  <rect width="1024" height="1024" rx="232" fill="#15171B"/>
+  <rect x="248" y="184" width="528" height="656" rx="112" fill="#F6F4EC"/>
+  <circle cx="512" cy="512" r="120" fill="#F0B429"/>
+  <path d="M456 514 L496 554 L572 466" fill="none" stroke="#15171B" stroke-width="64"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

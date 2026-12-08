@@ -35,7 +35,7 @@ Interfaz, comentarios, nombres de comandos y mensajes de error en español: mant
 - PDF: al imprimir aparece `#impCabecera` (título + fecha vía evento `beforeprint`); el pie de pantalla va oculto en `@media print`.
 - Gráfico semanal en Estadísticas: `renderGraficoSemana()` (SVG, completadas por día de los últimos 14 días usando `completadaEl`).
 - Tres vistas: `kanban|lista|calendario` (`vistaCalendario` en la barra, Ctrl+3). El calendario permite arrastrar tareas entre días (y a «Sin fecha»); al mover, el recordatorio sigue a la nueva fecha. La vista elegida se guarda en localStorage (`mis-tareas-vista`). Regla del formulario: el recordatorio no puede ser posterior a la fecha límite (error inline, bloquea guardar).
-- Iconos de ventana/bandeja: `src-tauri/icons/icon.ico` (compartidos con la variante Tauri; si cambia, regenerar los tamaños).
+- Iconos de ventana/bandeja: `src-tauri/icons/icon.ico` multi-tamaño 16–256 (compartido con la variante Tauri; 16/24 px salen de `assets/icono-pequeno.svg`). Maestros SVG de marca en `assets/icono*.svg` y `assets/splash*.svg`; paleta negro `#15171B`, crema `#F6F4EC`, ámbar `#F0B429`.
 
 ## Trampas conocidas
 ### Rama móvil (Movil/ + android/)
@@ -43,7 +43,7 @@ Interfaz, comentarios, nombres de comandos y mensajes de error en español: mant
 - La APK se compila en Actions (`.github/workflows/apk.yml`): push a main que toque `Movil/**`/`android/**` jalona la Release flotante `apk-latest` (APK debug); etiqueta `v*` añade `assembleRelease` (firma debug salvo secretos `MIS_TAREAS_KEYSTORE*`). `android/` se commitea entero (proyecto Capacitor, NO se regenera en CI); en el runner el SDK ya existe (se escribe `local.properties`) y Gradle se cachea.
 - `Movil/apk/` es SOLO local (está en `.gitignore`): el usuario guarda ahí sus copias versionadas `MisTareasMini-vN.apk` para no perderse de versión. NO commitear ni subir APKs ni nada pesado a git (el push de binarios grandes falla con HTTP 408); el APK oficial siempre sale de la Release `apk-latest`.
 - En nativo (Capacitor) no hay SW ni `<a download>`: exportar copia = `@capacitor/filesystem` (writeFile base64 a Documents) + `@capacitor/share`; importar = `<input type="file">` o "pegar JSON". `esNativo` salta el registro del SW.
-- Iconos Android: fuentes `assets/icon.png` + `assets/splash.png`, regenerar con `npx @capacitor/assets generate --android` si cambia la marca. Los iconos del manifest (`Movil/icon-*.png`, pociones maskable) NO son los del APK.
+- Iconos Android: modo custom de `@capacitor/assets` con `assets/icon-only.png`, `assets/icon-foreground.png`, `assets/icon-background.png`, `assets/splash.png` y `assets/splash-dark.png`; regenerar con `npx @capacitor/assets generate --android` si cambia la marca. Los iconos del manifest (`Movil/icon-*.png`, versiones maskable) NO son los del APK.
 - `completadaEl` es ISO UTC: agrupar por día con `claveLocalDe()` (hora local), nunca `slice(0,10)` ( aplica a desk y mini).
 - La versión de la APK sale de `package.json` (la traduce `android/app/build.gradle`).
 - Atajos del manifest `#nueva`/`#hoy` los atiende `atenderHash()` en la mini (limpia el hash para que no se re-abran).
