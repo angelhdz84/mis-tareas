@@ -37,7 +37,8 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "uninstallDisplayName": "Mis Tareas"
-    }
+    },
+    "electronDist": "C:\\Users\\Angel_Code\\AppData\\Local\\electron\\Cache\\45.2.3"
   },
   "keywords": [
     "tareas",
