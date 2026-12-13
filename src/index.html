@@ -167,9 +167,9 @@
   /* Lista */
   .lista .tarea{border-left:3px solid var(--borde)}
   /* Diálogos y formularios */
-  dialog{border:none;border-radius:14px;padding:0;width:min(620px,95vw);box-shadow:var(--sombra-lg);color:var(--texto)}
+  dialog{border:none;border-radius:14px;padding:10px 14px;width:min(620px,95vw);box-shadow:var(--sombra-lg);color:var(--texto)}
   dialog::backdrop{background:rgba(15,23,42,.5)}
-  .formulario{padding:22px 24px;max-height:88vh;overflow:auto}
+  .formulario{padding:26px 28px;max-height:88vh;overflow:auto}
   .formulario h2{font-size:1.15rem;margin-bottom:16px;font-weight:700;color:var(--texto)}
   .campo{margin-bottom:13px}
   .campo label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:5px}
@@ -274,10 +274,10 @@
   .btn:disabled{opacity:.45;cursor:not-allowed}
   dialog[open]{animation:aparece .16s ease}
   @keyframes aparece{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-  dialog .formulario::-webkit-scrollbar{width:9px}
-  dialog .formulario::-webkit-scrollbar-thumb{background:var(--borde-fuerte);border-radius:99px;border:2px solid #fff}
-  :root[data-tema="oscuro"] dialog .formulario::-webkit-scrollbar-thumb{background:var(--borde-fuerte);border-color:var(--tarjeta)}
-  :root[data-tema="oscuro"] ::-webkit-scrollbar-thumb{background:var(--borde-fuerte);border-radius:99px}
+  .formulario::-webkit-scrollbar,.t-subs::-webkit-scrollbar{width:9px}
+  .formulario::-webkit-scrollbar-track,.t-subs::-webkit-scrollbar-track{background:var(--fondo)}
+  .formulario::-webkit-scrollbar-thumb,.t-subs::-webkit-scrollbar-thumb{background:var(--texto);border:none;border-radius:var(--radio-sm)}
+  :root[data-tema="oscuro"] .formulario::-webkit-scrollbar-track,:root[data-tema="oscuro"] .t-subs::-webkit-scrollbar-track{background:var(--tarjeta)}
   .tarea{transition:box-shadow .15s ease,border-color .15s ease,opacity .15s ease}
   .tarea:hover{box-shadow:var(--sombra-md);border-color:var(--borde-fuerte)}
   .chip:hover{border-color:var(--borde-fuerte)}
@@ -750,36 +750,59 @@ let carpetaDatos = "";
 const vista = { modo:"kanban", etiqueta:null, busqueda:"", prioridad:"", orden:"recientes" };
 
 /* ================= Persistencia (Tauri o localStorage) ================= */
+function desempaquetarCopia(datos){
+  // Acepta array legacy, {tareas, coloresTag} o envelope v2 {app,schema,origen,exportadoEl,tareas,coloresTag}
+  if(Array.isArray(datos)){
+    return { tareas: datos.map(normalizar), coloresTag: {} };
+  }
+  if(datos && Array.isArray(datos.tareas)){
+    const colores = (datos.coloresTag && typeof datos.coloresTag === "object" && !Array.isArray(datos.coloresTag)) ? datos.coloresTag : {};
+    return { tareas: datos.tareas.map(normalizar), coloresTag: colores };
+  }
+  return null;
+}
+function empaquetarCopia(){
+  return {
+    app: "mis-tareas",
+    schema: 2,
+    origen: "escritorio",
+    exportadoEl: new Date().toISOString(),
+    tareas,
+    coloresTag
+  };
+}
 async function cargarDatos(){
   if(esTauri && tauriInvoke){
     try{
       const contenido = await tauriInvoke("cargar_tareas");
-      const arr = JSON.parse(contenido || "[]");
-      if(Array.isArray(arr)) return { tareas: arr.map(normalizar), coloresTag: {} };
+      const datos = JSON.parse(contenido || "[]");
+      const paquete = desempaquetarCopia(datos);
+      if(paquete) return paquete;
     }catch(e){ console.error("Error al cargar desde Tauri:", e); }
   }
   // Fallback localStorage
   try{
     const d = JSON.parse(localStorage.getItem(CLAVE));
-    if(d && Array.isArray(d.tareas)) return d;
+    const paquete = desempaquetarCopia(d);
+    if(paquete) return paquete;
   }catch(e){}
   try{
     const v1 = JSON.parse(localStorage.getItem(CLAVE_V1));
-    if(Array.isArray(v1) && v1.length){
-      return { tareas: v1.map(normalizar), coloresTag:{} };
-    }
+    const paquete = desempaquetarCopia(v1);
+    if(paquete && paquete.tareas.length) return paquete;
   }catch(e){}
   return { tareas:[], coloresTag:{} };
 }
 
 async function guardar(){
+  const contenido = JSON.stringify(empaquetarCopia());
   if(esTauri && tauriInvoke){
     try{
-      await tauriInvoke("guardar_tareas", { contenido: JSON.stringify(tareas) });
+      await tauriInvoke("guardar_tareas", { contenido });
       return;
     }catch(e){ console.error("Error al guardar en Tauri:", e); }
   }
-  localStorage.setItem(CLAVE, JSON.stringify({tareas, coloresTag}));
+  localStorage.setItem(CLAVE, contenido);
 }
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
@@ -1061,6 +1084,7 @@ function renderChips(){
 
 /* ================= Borrar con deshacer ================= */
 let toastTimer=null;
+let deshacerImportacionPendiente = null;
 function mostrarToast(texto, conDeshacer){
   const toast=document.getElementById("toast");
   document.getElementById("toastTexto").textContent=texto;
@@ -1070,6 +1094,15 @@ function mostrarToast(texto, conDeshacer){
   toastTimer=setTimeout(()=>toast.classList.remove("visible"), 5200);
 }
 document.getElementById("toastAccion").onclick=()=>{
+  if(deshacerImportacionPendiente){
+    const prev = deshacerImportacionPendiente; deshacerImportacionPendiente = null;
+    tareas = prev.tareas; coloresTag = prev.coloresTag || {};
+    try{ localStorage.removeItem("mis-tareas-previo"); }catch(e){}
+    guardar(); render();
+    document.getElementById("toast").classList.remove("visible");
+    mostrarToast("Importación deshecha.", false);
+    return;
+  }
   if(undoLotePendiente){
     tareas=undoLotePendiente; undoLotePendiente=null; guardar(); render();
     document.getElementById("toast").classList.remove("visible");
@@ -1084,6 +1117,7 @@ document.getElementById("toastAccion").onclick=()=>{
 function borrarTarea(id){
   const i=tareas.findIndex(x=>x.id===id);
   if(i<0) return;
+  deshacerImportacionPendiente = null;
   ultimoBorrado={tarea:tareas[i], indice:i};
   tareas.splice(i,1); guardar(); render();
   mostrarToast("Tarea borrada", true);
@@ -1168,6 +1202,7 @@ document.getElementById("btnBorrarSel").onclick=()=>{
   const conjunto=new Set(sel);
   tareas=tareas.filter(t=>!conjunto.has(t.id));
   guardar(); alternarSeleccion(false);
+  deshacerImportacionPendiente = null;
   undoLotePendiente=snapshot;
   mostrarToast(nBono(sel.length), true);
 };
@@ -1741,16 +1776,17 @@ document.getElementById("btnCsv").onclick=async ()=>{
   }catch(e){ alert("Error al generar el CSV: "+e); }
 };
 document.getElementById("btnExportar").onclick=async ()=>{
-  const blob=new Blob([JSON.stringify(tareas, null, 2)], {type:"application/json"});
+  const contenido = JSON.stringify(empaquetarCopia(), null, 2);
+  const nombre = "mis-tareas-copia-"+hoyStr()+".json";
   // Electron: diálogo nativo + escritura en el proceso principal
   if(esElectron && tauriInvoke){
     try{
       const ruta = await tauriInvoke("guardar_archivo_dialogo", {
         titulo: "Exportar tareas",
-        nombrePorDefecto: "mis-tareas-copia-"+hoyStr()+".json",
-        contenido: JSON.stringify(tareas, null, 2)
+        nombrePorDefecto: nombre,
+        contenido
       });
-      if(ruta) mostrarToast("Tareas exportadas a "+ruta.split(/[\\/]/).pop(), false);
+      if(ruta) mostrarToast("Copia guardada: "+ruta.split(/[\\/]/).pop(), false);
     }catch(e){ alert("Error al exportar: "+e); }
     return;
   }
@@ -1759,19 +1795,19 @@ document.getElementById("btnExportar").onclick=async ()=>{
     try{
       const ruta = await tauriDialog.save({
         title: "Exportar tareas",
-        defaultPath: "mis-tareas-copia-"+hoyStr()+".json",
+        defaultPath: nombre,
         filters: [{ name: "JSON", extensions: ["json"] }]
       });
       if(ruta){
         const fs = await import('@tauri-apps/plugin-fs');
-        await fs.writeTextFile(ruta, JSON.stringify(tareas, null, 2));
-        mostrarToast("Tareas exportadas a "+ruta.split(/[\\/]/).pop(), false);
+        await fs.writeTextFile(ruta, contenido);
+        mostrarToast("Copia guardada: "+ruta.split(/[\\/]/).pop(), false);
       }
     }catch(e){ alert("Error al exportar: "+e); }
   }else{
     const a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download="mis-tareas-copia-"+hoyStr()+".json";
+    a.href=URL.createObjectURL(new Blob([contenido], {type:"application/json"}));
+    a.download=nombre;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
   }
@@ -1818,14 +1854,29 @@ inputArchivo.addEventListener("change", ()=>{
 function importarDesdeTexto(texto){
   try{
     const datosImp=JSON.parse(texto);
-    if(!Array.isArray(datosImp)) throw new Error("formato");
-    const limpias=datosImp.filter(t=>t && typeof t.titulo==="string").map(normalizar);
-    limpias.forEach(t=>t.etiquetas.forEach(colorDeTag));
-    if(confirm("Se importarán "+limpias.length+" tareas y se sustituirán las actuales ("+tareas.length+"). ¿Continuar?")){
-      tareas=limpias; guardar(); render();
-      mostrarToast("Copia importada: "+limpias.length+" tareas", false);
+    const paquete = desempaquetarCopia(datosImp);
+    if(!paquete) throw new Error("formato");
+    const limpias = paquete.tareas.filter(t=>t && typeof t.titulo==="string");
+    if(!limpias.length) throw new Error("vacío");
+    // colores importados mandan; completa con hash para etiquetas sin color
+    const coloresImportados = (paquete.coloresTag && typeof paquete.coloresTag==="object") ? Object.assign({}, paquete.coloresTag) : {};
+    limpias.forEach(t=>t.etiquetas.forEach(tag=>{ if(!coloresImportados[tag]) coloresImportados[tag]=colorDeTag(tag); }));
+    const origen = (datosImp && typeof datosImp==="object" && !Array.isArray(datosImp) && datosImp.origen) ? String(datosImp.origen) : "copia";
+    const fecha = (datosImp && typeof datosImp==="object" && !Array.isArray(datosImp) && datosImp.exportadoEl) ? String(datosImp.exportadoEl).slice(0,10) : "";
+    const detalle = "Origen: "+origen+(fecha ? " · "+fecha : "")+".";
+    if(confirm("Se importarán "+limpias.length+" tareas y se sustituirán las actuales ("+tareas.length+").\n"+detalle+"\n\n¿Continuar?")){
+      deshacerImportacionPendiente = { tareas: tareas.slice(), coloresTag: Object.assign({}, coloresTag) };
+      ultimoBorrado = null; undoLotePendiente = null;
+      try{ localStorage.setItem("mis-tareas-previo", JSON.stringify({ tareas: deshacerImportacionPendiente.tareas, coloresTag: deshacerImportacionPendiente.coloresTag, fecha: Date.now() })); }catch(e){}
+      tareas = limpias;
+      coloresTag = coloresImportados;
+      // conservar solo colores de etiquetas que existen
+      const usadas = new Set(); tareas.forEach(t=>t.etiquetas.forEach(e=>usadas.add(e)));
+      Object.keys(coloresTag).forEach(k=>{ if(!usadas.has(k)) delete coloresTag[k]; });
+      guardar(); render();
+      mostrarToast("Copia importada: "+limpias.length+" tareas. Puedes deshacer.", true);
     }
-  }catch(e){ alert("Ese archivo no es una copia válida de tareas."); }
+  }catch(e){ alert("Ese archivo no es una copia válida de Mis Tareas."); }
 }
 
 /* ================= Abrir carpeta de datos ================= */

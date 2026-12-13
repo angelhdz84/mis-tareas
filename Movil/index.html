@@ -1713,14 +1713,17 @@ function avisar(texto, conDeshacer, etiquetaAccion){
   clearTimeout(avisoTimer);
   avisoTimer = setTimeout(()=>document.getElementById("aviso").classList.remove("visible"), conDeshacer ? 9000 : 4800);
 }
-document.getElementById("avisoAccion").onclick = ()=>{
+document.getElementById("avisoAccion").onclick = async ()=>{
   if(copiaPrevia){
     // Deshacer una restauración: vuelve el estado anterior completo
+    const actual = tareas.slice();
+    await cancelarRecordatoriosLista(actual);
     tareas = copiaPrevia.tareas;
     coloresTag = copiaPrevia.coloresTag;
     copiaPrevia = null;
     try{ localStorage.removeItem("mis-tareas-previo"); }catch(e){}
     guardar(); render();
+    await programarRecordatoriosLista(tareas);
   }else if(ultimoBorrado){
     tareas.splice(Math.min(ultimoBorrado.indice, tareas.length), 0, ultimoBorrado.tarea);
     programarRecordatorio(ultimoBorrado.tarea);   // deshacer: reprograma la alarma
@@ -1886,9 +1889,12 @@ document.getElementById("btnPegarCopia").onclick = ()=>{
   document.getElementById("btnCargarPegado").style.display = oculto ? "none" : "";
   if(!oculto) area.focus();
 };
+function empaquetarCopia(){
+  return { app:"mis-tareas", schema:2, origen:"movil", exportadoEl:new Date().toISOString(), tareas, coloresTag };
+}
 document.getElementById("btnGuardarCopia").onclick = async ()=>{
-  const texto = JSON.stringify(tareas, null, 2);
-  const nombre = "mis-tareas-mini-"+hoyStr()+".json";
+  const texto = JSON.stringify(empaquetarCopia(), null, 2);
+  const nombre = "mis-tareas-copia-"+hoyStr()+".json";
   if(esNativo){
     try{
       const F = window.Capacitor.Plugins.Filesystem;
@@ -1941,16 +1947,26 @@ function importarDesdeTexto(texto){
     document.getElementById("confCopia").showModal();
   }catch(e){ avisar("Ese archivo no es una copia válida de Mis Tareas."); }
 }
+async function cancelarRecordatoriosLista(lista){
+  if(!esNativo || !Array.isArray(lista)) return;
+  for(const t of lista){ try{ await cancelarRecordatorio(t.id); }catch(e){} }
+}
+async function programarRecordatoriosLista(lista){
+  if(!esNativo || !Array.isArray(lista)) return;
+  for(const t of lista){ try{ if(t.recordatorio && t.estado!=="completada") await programarRecordatorio(t); }catch(e){} }
+}
 // Sustitución confirmada: guarda el estado actual para poder deshacer
-function sustituirConCopia(){
+async function sustituirConCopia(){
   if(!copiaPendiente) return;
   const anterior = { tareas: tareas.slice(), coloresTag: Object.assign({}, coloresTag) };
   try{ localStorage.setItem("mis-tareas-previo", JSON.stringify({ tareas: anterior.tareas, coloresTag: anterior.coloresTag, fecha: Date.now() })); }catch(e){}
+  await cancelarRecordatoriosLista(tareas);
   tareas = copiaPendiente.tareas;
   coloresTag = copiaPendiente.coloresTag;
   copiaPendiente = null;
   copiaPrevia = anterior;
   guardar(); render();
+  await programarRecordatoriosLista(tareas);
   document.getElementById("confCopia").close();
   hojaCopias.close();
   document.getElementById("areaPegar").classList.add("oculto");
