@@ -1,6 +1,6 @@
-name: APK Android (Mis Tareas Mini)
+name: APK Android (Mis Tareas)
 
-# Compila la rama móvil: Movil/ (web) + android/ (proyecto Capacitor commiteado).
+# Compila la base unificada: src/ (web) + android/ (proyecto Capacitor commiteado).
 #  - push a main que toque la rama móvil → APK de debug en la Release «apk-latest»
 #  - push de una etiqueta v*            → APK de debug y release en esa Release
 #  - workflow_dispatch                  → compilación manual
@@ -9,6 +9,8 @@ on:
     branches: [main]
     tags: ["v*"]
     paths:
+      - "src/**"
+      - "assets/**"
       - "Movil/**"
       - "android/**"
       - "capacitor.config.json"

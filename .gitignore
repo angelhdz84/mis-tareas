@@ -37,3 +37,6 @@ dist/
 
 # Copias locales de APK (pesadas: nunca se suben; el APK sale de la Release apk-latest)
 Movil/apk/
+
+# Desempaquetado temporal de Electron (solo pruebas locales)
+/electron-unpacked/

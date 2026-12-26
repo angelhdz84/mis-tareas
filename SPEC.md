@@ -44,11 +44,14 @@ Argumentos en camelCase, sincronizados entre `index.html` y `main.js`: no renomb
 - `recur`: `no | diaria | semanal | mensual`
 - `fecha`: `AAAA-MM-DD`; `recordatorio`: ISO `AAAA-MM-DDTHH:mm`
 - `etiquetas`: string[] (color derivado en `coloresTag`, paleta fija)
-- `subtareas`: `{ id, texto, hecha }[]`
+- `subtareas`: `{ id, texto, hecha, creadaEl, completadaEl }[]` (`creadaEl` en ms; si falta en una
+  subtarea antigua, `normalizar()` usa la creación de la tarea; `completadaEl` en ms o `null`)
 - `subsAbiertas`: boolean — plegado del bloque de subtareas (compartido por escritorio y mini;
   `normalizar()` lo deja abierto si hay 3 subtareas o menos)
-- `cronometro`: `{ segundos, activo }` (creado por `normalizar()`; nunca se persiste `activo: true`)
-- `creadaEl`: number (ms), `completadaEl`: string ISO o `null` (alimenta el gráfico semanal)
+- `cronometro`: `{ segundos, activo }` (creado por `normalizar()`; nunca se persiste `activo: true`;
+  al completar la tarea se detiene y conserva lo cronometrado)
+- `creadaEl`: number (ms), `completadaEl`: string ISO o `null` (alimenta el gráfico semanal y la
+  duración de la tarea completada: `completadaEl - creadaEl`)
 
 ## Funcionalidad
 - Vistas **Kanban / Lista / Calendario** (Ctrl+1/2/3), con drag & drop entre columnas y entre días;
@@ -58,12 +61,15 @@ Argumentos en camelCase, sincronizados entre `index.html` y `main.js`: no renomb
   y prioridad, 7 órdenes.
 - Validación: el recordatorio **no puede ser posterior** a la fecha límite (error inline, bloquea guardar).
 - Subtareas visibles y marcables desde la tarjeta, con barra de progreso y bloque plegable
-  (cabecera «Subtareas» con la cuenta; el estado vive en `subsAbiertas`).
+  (cabecera «Subtareas» con la cuenta; el estado vive en `subsAbiertas`). Cada subtarea guarda su
+  tiempo (desde `creadaEl` hasta `completadaEl`) y lo muestra en tarjeta y formulario.
 - **Duplicar** tarea; **selección múltiple** (mover estado / borrar en lote, con deshacer);
-  **cronómetro** por tarea con indicador «en marcha».
-- **Recurrencias**: al completar se genera la siguiente instancia con fecha avanzada.
-- **Estadísticas**: progreso global, tablas por estado/prioridad/etiquetas y **gráfico SVG** de
-  completadas por día (últimos 14 días).
+  **cronómetro** por tarea con indicador «en marcha». Una tarea completada muestra su duración
+  total y el cronómetro queda congelado.
+- **Recurrencias**: al completar se genera la siguiente instancia con fecha avanzada y tiempos
+  de subtareas y cronómetro reiniciados.
+- **Estadísticas**: progreso global, tablas por estado/prioridad/etiquetas, tiempo cronometrado,
+  duración media de tareas y subtareas, y **gráfico SVG** de completadas por día (últimos 14 días).
 - **Backups**: automáticos previos a cada guardado (20) y diarios (7), gestor con restauración,
   apertura de la carpeta de datos.
 - **Exportar JSON / CSV** (`;` + BOM, apto para Excel), **importar JSON**, **PDF** con cabecera propia.

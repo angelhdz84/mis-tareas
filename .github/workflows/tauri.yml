@@ -1,0 +1,97 @@
+name: Mis Tareas (Tauri Windows)
+
+# Compila la app Tauri para Windows desde src/ (versión escritorio).
+#  - push a main que toque src/, src-tauri/, package.json → instalador NSIS en Release «windows-latest»
+#  - etiqueta v*                     → instalador NSIS en esa Release
+#  - workflow_dispatch                → compilación manual
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "assets/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/tauri.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tauri-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tauri:
+    name: Construir Mis Tareas (Tauri)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Caché de Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Dependencias npm
+        run: npm ci
+
+      - name: Compilar Tauri (NSIS)
+        run: npx tauri build
+
+      - name: Preparar artefactos
+        run: |
+          $version = node -p "require('./package.json').version"
+          New-Item -ItemType Directory -Force -Path salida | Out-Null
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis" -Filter "*.exe" | Select-Object -First 1
+          if (-not $nsis) { throw "No se encontró el instalador NSIS" }
+          Copy-Item $nsis.FullName "salida/Mis Tareas Setup $version.exe"
+          Get-ChildItem salida | Format-Table Name, Length
+
+      - name: Subir artefacto de la ejecución
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-windows-${{ github.sha }}
+          path: salida/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      # Release flotante para descargar sin etiquetar versión
+      - name: Publicar windows-latest (push a main)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: "Mis Tareas · última build Windows"
+          prerelease: true
+          draft: false
+          fail_on_unmatched_files: true
+          files: |
+            salida/*.exe
+          body: |
+            Build de **Windows** de Mis Tareas (Tauri), compilada por GitHub Actions en el commit `${{ github.sha }}`.
+
+            Descarga el `.exe` e instálalo. Los datos viven en `Documentos/MisTareas/`.
+
+      - name: Adjuntar a la Release de la etiqueta
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: false
+          files: salida/*.exe

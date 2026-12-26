@@ -3,7 +3,7 @@
   "version": "2.0.2",
   "description": "Mis Tareas - Aplicación de escritorio 100% local para gestionar tus tareas",
   "private": true,
-  "main": "electron/main.js",
+  "main": "tauri",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
@@ -16,8 +16,8 @@
     "movil:sync": "cap sync android",
     "apk": "cd android && gradlew.bat assembleDebug",
     "apk:release": "cd android && gradlew.bat assembleRelease",
-    "inicio": "electron .",
-    "instalador": "electron-builder --win nsis"
+    "inicio": "tauri dev",
+    "instalador": "tauri build"
   },
   "build": {
     "appId": "com.mistareas.app",

@@ -1,6 +1,6 @@
 [package]
 name = "mis-tareas-pc"
-version = "1.0.0"
+version = "2.0.2"
 description = "Mis Tareas - Gestor de tareas 100% local"
 authors = ["Mis Tareas"]
 edition = "2021"

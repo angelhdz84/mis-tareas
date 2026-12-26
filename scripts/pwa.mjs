@@ -17,6 +17,7 @@ const tipos = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
+  ".wav": "audio/wav",
 };
 
 http
